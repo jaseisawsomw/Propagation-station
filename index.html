@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#183d2c"><title>Plant Journal</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--green:#183d2c;--leaf:#2f6848;--cream:#f6f5ed;--ink:#203329;--muted:#718075;--line:#e1e7df}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:var(--green);color:white;padding:22px 18px 25px;border-radius:0 0 24px 24px}
+.top{display:flex;justify-content:space-between;align-items:center}.brand{font-size:23px;font-weight:750}.sub{color:#d7e7da;font-size:13px;margin-top:5px}
+main{max-width:760px;margin:auto;padding:16px 15px 90px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:-4px}
+.stat,.panel,.plant{background:white;border:1px solid var(--line);border-radius:16px;padding:14px}.stat strong{display:block;font-size:26px;color:var(--green)}.stat span{font-size:12px;color:var(--muted)}
+.actions{display:flex;gap:9px;margin:16px 0;flex-wrap:wrap}button,.filebtn{border:0;border-radius:12px;padding:12px 15px;background:var(--leaf);color:white;font-weight:650;font-size:14px;cursor:pointer}.secondary{background:#e6eee7;color:var(--green)}
+h2{font-size:18px;margin:20px 0 10px}.empty{color:var(--muted);font-size:14px;padding:18px;text-align:center}
+.plants{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px}.plant{padding:0;overflow:hidden;cursor:pointer;text-align:left;color:inherit}.plant img{width:100%;height:120px;object-fit:cover;background:#e8eee7}.plant .info{padding:10px}.plant b{display:block}.plant small{color:var(--muted)}
+label{display:block;font-size:13px;font-weight:650;margin:11px 0 5px}input,select,textarea{width:100%;padding:12px;border:1px solid #d7dfd7;border-radius:10px;background:white;font:inherit;color:var(--ink)}textarea{min-height:76px;resize:vertical}
+dialog{border:0;border-radius:18px;width:min(92vw,480px);padding:20px;box-shadow:0 15px 60px #10251b55}dialog::backdrop{background:#10251b88}.dlghead{display:flex;justify-content:space-between;align-items:center}.close{background:#edf2ed;color:var(--green);padding:8px 11px}.formactions{display:flex;gap:8px;margin-top:16px}.formactions button{flex:1}
+.log{padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}.log:last-child{border:0}.log small{display:block;color:var(--muted);margin-top:3px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:10px 5px calc(10px + env(safe-area-inset-bottom));z-index:2}nav button{background:transparent;color:var(--green);padding:7px 12px}
+.hint{font-size:12px;color:var(--muted);line-height:1.45;margin-top:12px}
+</style></head>
+<body>
+<header><div class="top"><div><div class="brand">🌿 Plant Journal</div><div class="sub">A little care, a lot of growth.</div></div><div>🪴</div></div></header>
+<main>
+<section class="stats"><div class="stat"><strong id="plantCount">0</strong><span>Plants in your collection</span></div><div class="stat"><strong id="logCount">0</strong><span>Care entries</span></div></section>
+<div class="actions"><button id="addPlant">＋ Add a plant</button><button class="secondary" id="addLog">＋ Log care</button></div>
+<section id="collection"><h2>My plants</h2><div id="plants" class="plants"></div></section>
+<section><h2>Recent care</h2><div id="recent" class="panel"></div></section>
+<p class="hint">Your plant records and photos are saved in this browser on this device. They are not automatically backed up or synced to other devices. Export a backup regularly from Settings.</p>
+</main>
+<nav><button onclick="scrollTo(0,0)">🌱 Plants</button><button onclick="document.getElementById('addLog').click()">📝 Log care</button><button onclick="openSettings()">⚙️ Settings</button></nav>
+
+<dialog id="plantDialog"><div class="dlghead"><h2 id="plantTitle">Add a plant</h2><button class="close" onclick="plantDialog.close()">✕</button></div>
+<form id="plantForm"><input type="hidden" id="plantId"><label>Plant name</label><input id="pName" required placeholder="e.g. Hazel's aloe"><label>Plant type</label><input id="pType" placeholder="e.g. Aloe vera"><label>Date acquired</label><input id="pDate" type="date"><label>Photo</label><input id="pPhoto" type="file" accept="image/*"><label>Notes</label><textarea id="pNotes" placeholder="Where it lives, care preferences, etc."></textarea><div class="formactions"><button type="submit">Save plant</button><button type="button" class="secondary" id="deletePlant" style="display:none">Delete</button></div></form></dialog>
+
+<dialog id="logDialog"><div class="dlghead"><h2>Log plant care</h2><button class="close" onclick="logDialog.close()">✕</button></div>
+<form id="logForm"><label>Plant</label><select id="lPlant" required></select><label>Care activity</label><select id="lType"><option>Watered</option><option>Fertilized</option><option>Repotted</option><option>Propagated</option><option>New pup noticed</option><option>Pruned</option><option>Moved location</option><option>Other</option></select><label>Date</label><input id="lDate" type="date" required><label>Photo (optional)</label><input id="lPhoto" type="file" accept="image/*"><label>Notes</label><textarea id="lNotes" placeholder="What did you notice?"></textarea><div class="formactions"><button type="submit">Save entry</button></div></form></dialog>
+
+<dialog id="settingsDialog"><div class="dlghead"><h2>Settings & backup</h2><button class="close" onclick="settingsDialog.close()">✕</button></div><p>Export a copy of your plant list, care history, and photos. Keep the backup somewhere safe.</p><button id="exportBtn">Export backup</button><label>Restore a backup</label><input id="importFile" type="file" accept="application/json"><p class="hint">For privacy, everything stays in this browser unless you export it. Clearing browser data may erase your journal.</p></dialog>
+<script>
+const DB='plant-journal-v1';let db;
+const req=indexedDB.open(DB,1);
+req.onupgradeneeded=()=>{let d=req.result;d.createObjectStore('plants',{keyPath:'id'});d.createObjectStore('logs',{keyPath:'id'});};
+req.onsuccess=()=>{db=req.result;render()};
+function store(name,mode='readonly'){return db.transaction(name,mode).objectStore(name)}
+function all(name){return new Promise((res,rej)=>{let r=store(name).getAll();r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function put(name,obj){return new Promise((res,rej)=>{let r=store(name,'readwrite').put(obj);r.onsuccess=()=>res();r.onerror=()=>rej(r.error)})}
+function del(name,id){return new Promise(res=>{let r=store(name,'readwrite').delete(id);r.onsuccess=()=>res()})}
+function id(){return crypto.randomUUID()}
+function today(){return new Date().toISOString().slice(0,10)}
+function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function render(){if(!db)return;let ps=await all('plants'),ls=(await all('logs')).sort((a,b)=>b.date.localeCompare(a.date));plantCount.textContent=ps.length;logCount.textContent=ls.length;
+plants.innerHTML=ps.length?ps.map(p=>`<button class="plant" data-id="${p.id}">${p.photo?`<img src="${p.photo}">`:'<div style="height:120px;display:grid;place-items:center;font-size:42px">🪴</div>'}<div class="info"><b>${esc(p.name)}</b><small>${esc(p.type||'Plant')}</small></div></button>`).join(''):'<div class="empty">Your collection is waiting to grow. Add your first plant!</div>';
+plants.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>editPlant(b.dataset.id));
+recent.innerHTML=ls.length?ls.slice(0,8).map(l=>`<div class="log"><b>${esc(l.type)}</b> · ${esc(ps.find(p=>p.id===l.plantId)?.name||'Plant deleted')}<small>${esc(l.date)}${l.notes?' · '+esc(l.notes):''}${l.photo?' · 📷 Photo saved':''}</small></div>`).join(''):'<div class="empty">Your care history will show up here.</div>'}
+function openSettings(){settingsDialog.showModal()}
+addPlant.onclick=()=>{plantForm.reset();plantId.value='';pDate.value=today();plantTitle.textContent='Add a plant';deletePlant.style.display='none';plantDialog.showModal()};
+async function editPlant(pid){let p=(await all('plants')).find(x=>x.id===pid);if(!p)return;plantForm.reset();plantId.value=p.id;pName.value=p.name;pType.value=p.type||'';pDate.value=p.date||'';pNotes.value=p.notes||'';plantTitle.textContent='Edit plant';deletePlant.style.display='block';plantDialog.showModal()}
+plantForm.onsubmit=async e=>{e.preventDefault();let old=(await all('plants')).find(p=>p.id===plantId.value);let file=pPhoto.files[0],photo=old?.photo||'';if(file)photo=await resizeImage(file);await put('plants',{id:plantId.value||id(),name:pName.value.trim(),type:pType.value.trim(),date:pDate.value,notes:pNotes.value,photo});plantDialog.close();render()};
+deletePlant.onclick=async()=>{if(confirm('Delete this plant? Its care entries will remain in your history.')){await del('plants',plantId.value);plantDialog.close();render()}};
+addLog.onclick=async()=>{let ps=await all('plants');if(!ps.length){alert('Add a plant first.');return}lPlant.innerHTML=ps.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');logForm.reset();lDate.value=today();logDialog.showModal()};
+logForm.onsubmit=async e=>{e.preventDefault();let photo=lPhoto.files[0]?await resizeImage(lPhoto.files[0]):'';await put('logs',{id:id(),plantId:lPlant.value,type:lType.value,date:lDate.value,notes:lNotes.value,photo});logDialog.close();render()};
+function resizeImage(file){return new Promise((resolve,reject)=>{let reader=new FileReader();reader.onload=()=>{let img=new Image();img.onload=()=>{let c=document.createElement('canvas'),scale=Math.min(1,1200/Math.max(img.width,img.height));c.width=img.width*scale;c.height=img.height*scale;c.getContext('2d').drawImage(img,0,0,c.width,c.height);resolve(c.toDataURL('image/jpeg',.78))};img.onerror=reject;img.src=reader.result};reader.onerror=reject;reader.readAsDataURL(file)})}
+exportBtn.onclick=async()=>{let data={version:1,plants:await all('plants'),logs:await all('logs')};let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.href=u;a.download='plant-journal-backup.json';a.click();URL.revokeObjectURL(u)};
+importFile.onchange=async()=>{let f=importFile.files[0];if(!f)return;try{let d=JSON.parse(await f.text());for(let p of d.plants||[])await put('plants',p);for(let l of d.logs||[])await put('logs',l);alert('Backup restored.');settingsDialog.close();render()}catch(e){alert('That backup could not be read.')}};
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script></body></html>
